@@ -51,7 +51,9 @@ function compactPayload() {
     };
     // 收藏：[序号或英文, 是否收藏, 改动时间（分钟）]
     const fv = Object.entries(s.favs || {}).map(([k, f]) => [idx.has(k) ? idx.get(k) : k, f.on ? 1 : 0, b36(f.t / 60000)]);
-    b[id] = { f: fingerprint(list), t: base, w: w.join(';'), x, c, fv };
+    // 笔记：[序号或英文, 内容, 改动时间（分钟）]
+    const nt = Object.entries(s.notes || {}).map(([k, n]) => [idx.has(k) ? idx.get(k) : k, n.text || '', b36(n.t / 60000)]);
+    b[id] = { f: fingerprint(list), t: base, w: w.join(';'), x, c, fv, nt };
   }
   return { v: 3, b, k: typeof ckExport === 'function' ? ckExport(60) : undefined };
 }
@@ -87,6 +89,11 @@ function expandPayload(p) {
     for (const [k, on, t] of cb.fv || []) {
       const en = typeof k === 'number' ? list[k] : k;
       if (en) s.favs[en] = { on, t: p36(t) * 60000 };
+    }
+    s.notes = {};
+    for (const [k, text, t] of cb.nt || []) {
+      const en = typeof k === 'number' ? list[k] : k;
+      if (en) s.notes[en] = { text: String(text), t: p36(t) * 60000 };
     }
     books[id] = s;
   }

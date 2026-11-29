@@ -40,7 +40,8 @@ state.newPerDay = state.newPerDay || 20;
 // src：dict 词典 / compose 逐词拼接（仅供参考）/ mine 自己写的 / '' 待补
 state.custom = state.custom || { docs: [], words: {} };
 state.touched = state.touched || {};
-state.favs = state.favs || {};          // 收藏：{ 英文: { on: 1/0, t: 改动时间 } }，取消也记下来，便于两台设备同步      // { 英文: 最后一次学习/改动的时间 }，用于电脑和手机进度合并
+state.favs = state.favs || {};
+state.notes = state.notes || {};        // 笔记：{ 英文: { text, t: 改动时间 } }，删除时 text 为空，便于同步          // 收藏：{ 英文: { on: 1/0, t: 改动时间 } }，取消也记下来，便于两台设备同步      // { 英文: 最后一次学习/改动的时间 }，用于电脑和手机进度合并
 const touch = en => { state.touched[en] = Date.now(); };
 // 每完成一个学习动作调用，用于“突击小测”（popquiz.js）
 const studyTick = () => { if (typeof popTick === 'function') popTick(); };
@@ -200,6 +201,12 @@ function toggleFav(w) {
   save();
   refreshMeta();
 }
+// ---- 笔记（编辑弹窗在 notes.js）----
+const NOTE_CAT = '__note';
+const noteOf = w => (state.notes[w.en] && state.notes[w.en].text) || '';
+const hasNote = w => !!noteOf(w);
+const noteBtn = w => `<button class="icon note-btn${hasNote(w) ? ' on' : ''}" data-note="${w.i}" title="${hasNote(w) ? '编辑笔记' : '写笔记'}">📝</button>`;
+const noteHTML = w => (hasNote(w) ? `<div class="note-box"><span class="note-tag">我的笔记</span>${esc(noteOf(w)).replace(/\n/g, '<br>')}</div>` : '');
 const favBtn = w => `<button class="icon fav-btn${isFav(w) ? ' on' : ''}" data-fav="${w.i}" title="${isFav(w) ? '取消收藏' : '收藏'}" aria-pressed="${isFav(w)}">${isFav(w) ? '★' : '☆'}</button>`;
 const WORDS = [];
 const DOC_PREFIX = '📄 ';
@@ -223,7 +230,7 @@ function rebuildWords() {
     const d = docs.find(x => w.docs.includes(x.id));
     WORDS.push({ i: WORDS.length, en, zh: w.zh || '', ex: w.ex || '', exZh: w.exZh || '', cat: d ? docCat(d) : DOC_PREFIX + '导入', src: w.src || '', custom: true });
   }
-  if (state.cat !== 'all' && state.cat !== FAV_CAT && !CATS.includes(state.cat)) state.cat = 'all';
+  if (state.cat !== 'all' && state.cat !== FAV_CAT && state.cat !== NOTE_CAT && !CATS.includes(state.cat)) state.cat = 'all';
 }
 rebuildWords();
 
@@ -235,7 +242,7 @@ const zhHTML = (w, cls = 'zh') => w.zh
   : `<div class="${cls} missing">还没有释义${w.custom ? '，可在“词表”里点“✎ 释义”补充' : ''}</div>`;
 
 const known = w => state.status[w.en] === 'known';
-const inCat = () => WORDS.filter(w => state.cat === 'all' || (state.cat === FAV_CAT ? isFav(w) : w.cat === state.cat));
+const inCat = () => WORDS.filter(w => state.cat === 'all' || (state.cat === FAV_CAT ? isFav(w) : state.cat === NOTE_CAT ? hasNote(w) : w.cat === state.cat));
 
 function setStatus(w, s, toggle = false) {
   touch(w.en);
@@ -278,7 +285,7 @@ function refreshMeta() {
     const p = list.length ? (kk / list.length) * 100 : 0;
     return `<button class="chip ${state.cat === id ? 'active' : ''}" data-cat="${esc(id)}">${esc(label)}<small>${kk}/${list.length}</small><i style="--p:${p}%"></i></button>`;
   };
-  $('#cats').innerHTML = chip('all', '全部', WORDS) + chip(FAV_CAT, '⭐ 收藏', WORDS.filter(isFav)) + CATS.map(c => chip(c, c, WORDS.filter(w => w.cat === c))).join('');
+  $('#cats').innerHTML = chip('all', '全部', WORDS) + chip(FAV_CAT, '⭐ 收藏', WORDS.filter(isFav)) + chip(NOTE_CAT, '📝 笔记', WORDS.filter(hasNote)) + CATS.map(c => chip(c, c, WORDS.filter(w => w.cat === c))).join('');
 }
 
 // ===== 标签页 =====
@@ -303,8 +310,9 @@ function render() {
 function rowHTML(w, acts = '') {
   const s = state.status[w.en] || '';
   return `<li class="row ${s}">
-    <div class="head"><span class="en">${esc(w.en)}</span><button class="icon" data-speak="${w.i}" title="发音">🔊</button>${favBtn(w)}${state.srs[w.en] ? `<span class="srs">${srsLabel(w)}</span>` : ''}</div>
+    <div class="head"><span class="en">${esc(w.en)}</span><button class="icon" data-speak="${w.i}" title="发音">🔊</button>${favBtn(w)}${noteBtn(w)}${state.srs[w.en] ? `<span class="srs">${srsLabel(w)}</span>` : ''}</div>
     ${zhHTML(w)}
+    ${noteHTML(w)}
     ${w.ex ? `<div class="ex">${esc(w.ex)}${(w.exZh || state.trCache[w.ex.trim()]) ? `<div class="ex-zh">${esc(w.exZh || state.trCache[w.ex.trim()])}</div>` : ''}</div>` : ''}
     ${acts ? `<div class="acts">${acts}</div>` : ''}
   </li>`;
@@ -313,7 +321,7 @@ function renderList() {
   const q = $('#search').value.trim().toLowerCase();
   const onlyNew = $('#onlyNew').checked;
   const items = inCat().filter(w =>
-    (!q || w.en.toLowerCase().includes(q) || w.zh.includes(q)) && (!onlyNew || !known(w)));
+    (!q || w.en.toLowerCase().includes(q) || w.zh.includes(q) || noteOf(w).toLowerCase().includes(q)) && (!onlyNew || !known(w)));
   $('#listCount').textContent = `${items.length} 个`;
   $('#list').innerHTML = items.map(w => {
     const s = state.status[w.en];
@@ -349,10 +357,10 @@ function renderCard() {
   const w = deck[pos];
   $('#cardProgress').textContent = `${pos + 1} / ${deck.length}`;
   area.innerHTML = `<div id="card" class="card">
-      <span class="cat-tag">${esc(w.cat)}</span><span class="card-fav">${favBtn(w)}</span>
+      <span class="cat-tag">${esc(w.cat)}</span><span class="card-fav">${noteBtn(w)}${favBtn(w)}</span>
       <div class="card-en">${esc(w.en)} <button class="icon" data-speak="${w.i}" title="发音">🔊</button></div>
       ${flipped
-        ? `${zhHTML(w, 'card-zh')}${exHTML(w, 'card-ex')}`
+        ? `${zhHTML(w, 'card-zh')}${exHTML(w, 'card-ex')}${noteHTML(w)}`
         : `<div class="tap">点击卡片${TOUCH ? '' : '或按空格'}翻面</div>`}
     </div>
     <div class="card-actions">
@@ -415,10 +423,10 @@ function renderReview() {
   const kind = !s ? '<span class="pill new">新词</span>' : `<span class="pill">Lv${s.box}</span>`;
   const btn = (g, cls, text) => `<button class="${cls}" data-grade="${g}">${text}<small>${nextSched(w, g).label}</small></button>`;
   area.innerHTML = `<div id="card" class="card">
-      <span class="cat-tag">${esc(w.cat)} ${kind}</span><span class="card-fav">${favBtn(w)}</span>
+      <span class="cat-tag">${esc(w.cat)} ${kind}</span><span class="card-fav">${noteBtn(w)}${favBtn(w)}</span>
       <div class="card-en">${esc(w.en)} <button class="icon" data-speak="${w.i}" title="发音">🔊</button></div>
       ${rv.flipped
-        ? `${zhHTML(w, 'card-zh')}${exHTML(w, 'card-ex')}`
+        ? `${zhHTML(w, 'card-zh')}${exHTML(w, 'card-ex')}${noteHTML(w)}`
         : `<div class="tap">先在心里回忆中文意思，再点卡片${TOUCH ? '' : '或按空格'}看答案</div>`}
     </div>
     <div class="card-actions">${rv.flipped
@@ -528,6 +536,7 @@ function refreshFeedback() {
   box.innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}">
       ${ok ? '✓ 正确：' : '✗ 正确答案：'}${esc(w.en)} — ${esc(w.zh)}
       ${exHTML(w)}
+      ${noteHTML(w)}
     </div>
     <button class="primary" id="nextQ">${q.i + 1 < q.qs.length ? '下一题' : '查看结果'}${TOUCH ? '' : '（Enter）'}</button>`;
 }
@@ -605,6 +614,7 @@ document.addEventListener('click', e => {
   const d = btn.dataset;
   if (d.grade) return gradeReview(d.grade);
   if (d.speak !== undefined) return speak(WORDS[d.speak].en);
+  if (d.note !== undefined) { if (typeof openNote === 'function') openNote(WORDS[d.note]); return; }
   if (d.fav !== undefined) {
     toggleFav(WORDS[d.fav]);
     if (tab === 'review' && rv) renderReview(); else if (tab === 'cards' && deck) renderCard();
@@ -655,12 +665,14 @@ document.addEventListener('keydown', e => {
     else if (rv.flipped && e.key === '3') gradeReview('good');
     else if (e.key.toLowerCase() === 's') speak(rv.queue[0].en);
     else if (e.key.toLowerCase() === 'f') { toggleFav(rv.queue[0]); renderReview(); }
+    else if (e.key.toLowerCase() === 'n' && typeof openNote === 'function') { e.preventDefault(); openNote(rv.queue[0]); }
   } else if (tab === 'cards' && deck && pos < deck.length) {
     if (e.code === 'Space') { e.preventDefault(); flip(); }
     else if (e.key === 'ArrowLeft') answerCard(false);
     else if (e.key === 'ArrowRight') answerCard(true);
     else if (e.key.toLowerCase() === 's') speak(deck[pos].en);
     else if (e.key.toLowerCase() === 'f') { toggleFav(deck[pos]); renderCard(); }
+    else if (e.key.toLowerCase() === 'n' && typeof openNote === 'function') { e.preventDefault(); openNote(deck[pos]); }
   } else if (tab === 'quiz' && quiz && quiz.i < quiz.qs.length) {
     if (quiz.answered && e.key === 'Enter') { e.preventDefault(); nextQ(); }
     else if (!quiz.answered && quiz.mode !== 'spell' && /^[1-4]$/.test(e.key)) choose(+e.key - 1);

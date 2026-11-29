@@ -525,3 +525,22 @@ body.modal-open { overflow: hidden; }
 .card { position: relative; }
 .card-fav { position: absolute; top: 10px; right: 12px; }
 .card-fav .fav-btn { font-size: 22px; }
+
+/* ===== 单词笔记 ===== */
+.note-btn { font-size: 15px; padding: 0 4px; opacity: .45; filter: grayscale(1); }
+.note-btn.on { opacity: 1; filter: none; }
+.note-btn:hover { opacity: 1; filter: none; }
+.note-box {
+  margin: 4px 0 2px; padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.6; text-align: left;
+  background: #fff8e1; color: #5c4400; border-left: 3px solid #e0a43a; word-break: break-word;
+}
+.note-tag { display: block; font-size: 11px; color: #b7791f; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .note-box { background: #33291a; color: #f3dfb4; } .note-tag { color: #f0b95a; } }
+.card .note-box { max-width: 440px; width: 100%; }
+.note-card { max-width: 520px; }
+.note-zh { margin: 4px 0 10px; }
+.note-text { width: 100%; min-height: 150px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; line-height: 1.6; resize: vertical; }
+.note-text:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.note-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.note-foot .row-btns { gap: 8px; }
+.note-del { color: var(--bad); }
