@@ -101,6 +101,7 @@ function renderSpellQuestion() {
     <div class="q-progress">第 ${r.i + 1} / ${r.qs.length} 题${r.fromMistakes ? ' · 错题练习' : ''} · ${c.mode === 'audio' ? '听发音拼写' : '看中文拼写'}</div>
     <div class="q-prompt sp-prompt">
       ${showZh ? `<div class="sp-zh">${esc(w.zh)}</div>` : '<div class="sp-zh muted">听发音，拼出这个词</div>'}
+      ${c.done ? phHTML(w, 'card-ph') : ''}
       <button class="ghost sp-say" id="spSay">🔊 ${c.mode === 'audio' && !c.done ? '再听一遍' : '发音'}</button>
     </div>
     <div class="sp-skeleton" aria-label="共 ${total} 个字母">${skeleton(c.text, c.done ? total : c.hints)}</div>

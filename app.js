@@ -128,7 +128,7 @@ function exHTML(w, cls = 'ex') {
   const zh = w.exZh || state.trCache[w.ex.trim()];
   const pending = !zh && trReady() && !trFailed.has(w.ex);
   if (pending) queueTranslate(w.ex);
-  return `<div class="${cls}">${esc(w.ex)}${zh ? `<div class="ex-zh">${esc(zh)}</div>` : pending ? '<div class="ex-zh muted">翻译中…</div>' : ''}</div>`;
+  return `<div class="${cls}">${esc(w.ex)} ${sayExBtn(w)}${zh ? `<div class="ex-zh">${esc(zh)}</div>` : pending ? '<div class="ex-zh muted">翻译中…</div>' : ''}</div>`;
 }
 const trQueue = new Set(), trFailed = new Set();
 let trBusy = false;
@@ -253,24 +253,10 @@ function setStatus(w, s, toggle = false) {
 }
 
 // ===== 发音 =====
-let voice = null;
-function pickVoice() {
-  const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
-}
-if ('speechSynthesis' in window) {
-  pickVoice();
-  speechSynthesis.onvoiceschanged = pickVoice;
-}
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(stripParens(text).replace(/[–—]/g, ' '));
-  u.lang = 'en-US';
-  if (voice) u.voice = voice;
-  u.rate = 0.9;
-  speechSynthesis.speak(u);
-}
+// speak / speakSentence / phonetic 在 pronounce.js（口音、语速、在线真人发音、音标、自动朗读）
+const phHTML = (w, cls = 'ph') => typeof phonetic === 'function' ? phonetic(w, cls) : '';
+const sayBtn = w => `<button class="icon" data-speak="${w.i}" title="发音（连点两下慢速）">🔊</button>`;
+const sayExBtn = w => `<button class="icon ex-say" data-sayex="${w.i}" title="朗读例句">🔊</button>`;
 
 // ===== 顶部统计与分类 =====
 function refreshMeta() {
@@ -310,10 +296,10 @@ function render() {
 function rowHTML(w, acts = '') {
   const s = state.status[w.en] || '';
   return `<li class="row ${s}">
-    <div class="head"><span class="en">${esc(w.en)}</span><button class="icon" data-speak="${w.i}" title="发音">🔊</button>${favBtn(w)}${noteBtn(w)}${state.srs[w.en] ? `<span class="srs">${srsLabel(w)}</span>` : ''}</div>
+    <div class="head"><span class="en">${esc(w.en)}</span>${phHTML(w)}${sayBtn(w)}${favBtn(w)}${noteBtn(w)}${state.srs[w.en] ? `<span class="srs">${srsLabel(w)}</span>` : ''}</div>
     ${zhHTML(w)}
     ${noteHTML(w)}
-    ${w.ex ? `<div class="ex">${esc(w.ex)}${(w.exZh || state.trCache[w.ex.trim()]) ? `<div class="ex-zh">${esc(w.exZh || state.trCache[w.ex.trim()])}</div>` : ''}</div>` : ''}
+    ${w.ex ? `<div class="ex">${esc(w.ex)} ${sayExBtn(w)}${(w.exZh || state.trCache[w.ex.trim()]) ? `<div class="ex-zh">${esc(w.exZh || state.trCache[w.ex.trim()])}</div>` : ''}</div>` : ''}
     ${acts ? `<div class="acts">${acts}</div>` : ''}
   </li>`;
 }
@@ -358,7 +344,7 @@ function renderCard() {
   $('#cardProgress').textContent = `${pos + 1} / ${deck.length}`;
   area.innerHTML = `<div id="card" class="card">
       <span class="cat-tag">${esc(w.cat)}</span><span class="card-fav">${noteBtn(w)}${favBtn(w)}</span>
-      <div class="card-en">${esc(w.en)} <button class="icon" data-speak="${w.i}" title="发音">🔊</button></div>
+      <div class="card-en">${esc(w.en)} ${sayBtn(w)}</div>${phHTML(w, 'card-ph')}
       ${flipped
         ? `${zhHTML(w, 'card-zh')}${exHTML(w, 'card-ex')}${noteHTML(w)}`
         : `<div class="tap">点击卡片${TOUCH ? '' : '或按空格'}翻面</div>`}
@@ -424,7 +410,7 @@ function renderReview() {
   const btn = (g, cls, text) => `<button class="${cls}" data-grade="${g}">${text}<small>${nextSched(w, g).label}</small></button>`;
   area.innerHTML = `<div id="card" class="card">
       <span class="cat-tag">${esc(w.cat)} ${kind}</span><span class="card-fav">${noteBtn(w)}${favBtn(w)}</span>
-      <div class="card-en">${esc(w.en)} <button class="icon" data-speak="${w.i}" title="发音">🔊</button></div>
+      <div class="card-en">${esc(w.en)} ${sayBtn(w)}</div>${phHTML(w, 'card-ph')}
       ${rv.flipped
         ? `${zhHTML(w, 'card-zh')}${exHTML(w, 'card-ex')}${noteHTML(w)}`
         : `<div class="tap">先在心里回忆中文意思，再点卡片${TOUCH ? '' : '或按空格'}看答案</div>`}
@@ -486,7 +472,7 @@ function renderQ() {
   if (others.length < 3) others = others.concat(shuffle(all.filter(x => x !== w && x.cat !== w.cat)));
   q.opts = shuffle([w, ...others.slice(0, 3)]);
   const en = q.mode === 'en';
-  area.innerHTML = head + `<div class="q-prompt ${en ? '' : 'zh'}">${esc(en ? w.en : w.zh)}${en ? ` <button class="icon" data-speak="${w.i}" title="发音">🔊</button>` : ''}</div>
+  area.innerHTML = head + `<div class="q-prompt ${en ? '' : 'zh'}">${esc(en ? w.en : w.zh)}${en ? ` ${sayBtn(w)}` : ''}</div>${en ? phHTML(w, 'card-ph') : ''}
     <div class="opts">${q.opts.map((o, i) => `<button class="opt" data-opt="${i}"><kbd>${i + 1}</kbd>${esc(en ? o.zh : o.en)}</button>`).join('')}</div>
     <div id="qFeedback"></div>`;
   if (en) speak(w.en);
@@ -614,6 +600,7 @@ document.addEventListener('click', e => {
   const d = btn.dataset;
   if (d.grade) return gradeReview(d.grade);
   if (d.speak !== undefined) return speak(WORDS[d.speak].en);
+  if (d.sayex !== undefined) return speakSentence(WORDS[d.sayex].ex);
   if (d.note !== undefined) { if (typeof openNote === 'function') openNote(WORDS[d.note]); return; }
   if (d.fav !== undefined) {
     toggleFav(WORDS[d.fav]);
@@ -663,14 +650,14 @@ document.addEventListener('keydown', e => {
     else if (rv.flipped && e.key === '1') gradeReview('again');
     else if (rv.flipped && e.key === '2') gradeReview('hard');
     else if (rv.flipped && e.key === '3') gradeReview('good');
-    else if (e.key.toLowerCase() === 's') speak(rv.queue[0].en);
+    else if (e.key.toLowerCase() === 's') speak(rv.queue[0].en, { slow: e.shiftKey });
     else if (e.key.toLowerCase() === 'f') { toggleFav(rv.queue[0]); renderReview(); }
     else if (e.key.toLowerCase() === 'n' && typeof openNote === 'function') { e.preventDefault(); openNote(rv.queue[0]); }
   } else if (tab === 'cards' && deck && pos < deck.length) {
     if (e.code === 'Space') { e.preventDefault(); flip(); }
     else if (e.key === 'ArrowLeft') answerCard(false);
     else if (e.key === 'ArrowRight') answerCard(true);
-    else if (e.key.toLowerCase() === 's') speak(deck[pos].en);
+    else if (e.key.toLowerCase() === 's') speak(deck[pos].en, { slow: e.shiftKey });
     else if (e.key.toLowerCase() === 'f') { toggleFav(deck[pos]); renderCard(); }
     else if (e.key.toLowerCase() === 'n' && typeof openNote === 'function') { e.preventDefault(); openNote(deck[pos]); }
   } else if (tab === 'quiz' && quiz && quiz.i < quiz.qs.length) {

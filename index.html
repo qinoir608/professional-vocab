@@ -43,7 +43,7 @@
         </label>
       </div>
       <div id="reviewArea"></div>
-      <p class="hint">按遗忘曲线安排：记得 → 间隔变长（1→2→4→7→15→30 天…）；模糊 → 间隔减半；忘记 → 10 分钟后重来<br>快捷键：空格 显示答案 · 1 忘记 · 2 模糊 · 3 记得 · S 发音 · F 收藏 · N 笔记</p>
+      <p class="hint">按遗忘曲线安排：记得 → 间隔变长（1→2→4→7→15→30 天…）；模糊 → 间隔减半；忘记 → 10 分钟后重来<br>快捷键：空格 显示答案 · 1 忘记 · 2 模糊 · 3 记得 · S 发音（Shift+S 慢速）· F 收藏 · N 笔记</p>
     </section>
 
     <section id="view-list" class="view">
@@ -62,7 +62,7 @@
         <span id="cardProgress" class="muted"></span>
       </div>
       <div id="cardArea"></div>
-      <p class="hint">快捷键：空格 翻面 · ← 不认识 · → 认识 · S 发音 · F 收藏 · N 笔记</p>
+      <p class="hint">快捷键：空格 翻面 · ← 不认识 · → 认识 · S 发音（Shift+S 慢速）· F 收藏 · N 笔记</p>
     </section>
 
     <section id="view-quiz" class="view">
@@ -115,6 +115,8 @@
   <footer>
     <button id="syncOpen" class="sync-open">🔄 同步进度（电脑 ⇄ 手机）</button>
     <br>
+    <button id="pronOpen" class="link">🔊 发音设置</button>
+    &nbsp;·&nbsp;
     <label class="pop-setting">⚡ 突击小测
       <select id="popFreq" aria-label="突击小测频率">
         <option value="low">低频</option>
@@ -142,5 +144,6 @@
   <script src="checkin.js"></script>
   <script src="stats.js"></script>
   <script src="notes.js"></script>
+  <script src="pronounce.js"></script>
 </body>
 </html>
