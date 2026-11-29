@@ -41,6 +41,8 @@ state.newPerDay = state.newPerDay || 20;
 state.custom = state.custom || { docs: [], words: {} };
 state.touched = state.touched || {};      // { 英文: 最后一次学习/改动的时间 }，用于电脑和手机进度合并
 const touch = en => { state.touched[en] = Date.now(); };
+// 每完成一个学习动作调用，用于“突击小测”（popquiz.js）
+const studyTick = () => { if (typeof popTick === 'function') popTick(); };
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { alert('浏览器存储空间不足，最近的改动可能没有保存。可以删除一些导入的文献后再试。'); }
@@ -356,6 +358,7 @@ function answerCard(ok) {
   pos++;
   flipped = false;
   renderCard();
+  studyTick();
 }
 
 // ===== 遗忘曲线复习 =====
@@ -423,6 +426,7 @@ function gradeReview(g) {
   else rv.done++;
   rv.flipped = false;
   renderReview();
+  studyTick();
 }
 
 // ===== 测验 =====
@@ -586,7 +590,7 @@ document.addEventListener('click', e => {
   const d = btn.dataset;
   if (d.grade) return gradeReview(d.grade);
   if (d.speak !== undefined) return speak(WORDS[d.speak].en);
-  if (d.mark !== undefined) { setStatus(WORDS[d.mark], d.s, true); return renderList(); }
+  if (d.mark !== undefined) { setStatus(WORDS[d.mark], d.s, true); renderList(); return studyTick(); }
   if (d.tab) return showTab(d.tab);
   if (d.cat) { state.cat = d.cat; save(); deck = null; rv = null; refreshMeta(); return render(); }
   if (d.opt !== undefined) return choose(+d.opt);

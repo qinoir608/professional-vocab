@@ -111,6 +111,14 @@
   <footer>
     <button id="syncOpen" class="sync-open">🔄 同步进度（电脑 ⇄ 手机）</button>
     <br>
+    <label class="pop-setting">⚡ 突击小测
+      <select id="popFreq" aria-label="突击小测频率">
+        <option value="low">低频</option>
+        <option value="mid">中频</option>
+        <option value="off">关闭</option>
+      </select>
+    </label>
+    &nbsp;·&nbsp;
     <button id="trToggle" class="link">🌐 自动翻译</button>
     &nbsp;·&nbsp;
     <button id="exportData" class="link">导出进度（给多人版网站）</button>
@@ -126,5 +134,6 @@
   <script src="import.js"></script>
   <script src="sync.js"></script>
   <script src="sync-qr.js"></script>
+  <script src="popquiz.js"></script>
 </body>
 </html>
