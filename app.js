@@ -39,6 +39,8 @@ state.newPerDay = state.newPerDay || 20;
 // 从 PDF 导入的词：docs 为文献列表，words 为 { 英文: { zh, src, abbr, docs, count } }
 // src：dict 词典 / compose 逐词拼接（仅供参考）/ mine 自己写的 / '' 待补
 state.custom = state.custom || { docs: [], words: {} };
+state.touched = state.touched || {};      // { 英文: 最后一次学习/改动的时间 }，用于电脑和手机进度合并
+const touch = en => { state.touched[en] = Date.now(); };
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { alert('浏览器存储空间不足，最近的改动可能没有保存。可以删除一些导入的文献后再试。'); }
@@ -168,6 +170,7 @@ function nextSched(w, g) {
   return { box: b, due: startOfDay() + d * DAY, label: fmtDays(d) };
 }
 function schedule(w, g) {
+  touch(w.en);
   const n = nextSched(w, g);
   state.srs[w.en] = { box: n.box, due: n.due };
   state.status[w.en] = g === 'good' ? 'known' : 'unknown';
@@ -221,6 +224,7 @@ const known = w => state.status[w.en] === 'known';
 const inCat = () => WORDS.filter(w => state.cat === 'all' || w.cat === state.cat);
 
 function setStatus(w, s, toggle = false) {
+  touch(w.en);
   if (toggle && state.status[w.en] === s) delete state.status[w.en];
   else state.status[w.en] = s;
   save();
@@ -486,7 +490,7 @@ function grade(ok) {
   q.answered = true;
   if (ok) {
     q.score++;
-    if (q.fromMistakes && state.mistakes[w.en] && --state.mistakes[w.en] <= 0) delete state.mistakes[w.en];
+    if (q.fromMistakes && state.mistakes[w.en]) { touch(w.en); if (--state.mistakes[w.en] <= 0) delete state.mistakes[w.en]; }
   } else {
     state.mistakes[w.en] = (state.mistakes[w.en] || 0) + 1;
     q.wrong.push(w);
@@ -548,7 +552,7 @@ const actions = {
   showAnswer: () => showAnswer(),
   moreNew: () => { daily().bonus += 10; save(); refreshMeta(); buildReview(); },
   clearMistakes: () => {
-    if (confirm('确定清空错题本？')) { state.mistakes = {}; save(); refreshMeta(); renderMistakes(); }
+    if (confirm('确定清空错题本？')) { for (const en of Object.keys(state.mistakes)) touch(en); state.mistakes = {}; save(); refreshMeta(); renderMistakes(); }
   },
   trToggle: () => onTrToggle(),
   exportData: () => {
@@ -563,7 +567,7 @@ const actions = {
   },
   resetAll: () => {
     if (!confirm('确定重置全部学习进度？此操作不可撤销。\n（从 PDF 导入的词会保留，只清空学习记录）')) return;
-    state.status = {}; state.mistakes = {}; state.srs = {}; state.daily = {}; save();
+    state.status = {}; state.mistakes = {}; state.srs = {}; state.daily = {}; state.touched = {}; save();
     deck = null; quiz = null; rv = null;
     $('#quizArea').innerHTML = '<p class="empty">选好题型后点“开始”。</p>';
     refreshMeta(); render();
@@ -586,6 +590,7 @@ document.addEventListener('click', e => {
   if (d.cat) { state.cat = d.cat; save(); deck = null; rv = null; refreshMeta(); return render(); }
   if (d.opt !== undefined) return choose(+d.opt);
   if (d.unmistake !== undefined) {
+    touch(WORDS[d.unmistake].en);
     delete state.mistakes[WORDS[d.unmistake].en];
     save(); refreshMeta(); return renderMistakes();
   }
@@ -596,6 +601,7 @@ document.addEventListener('click', e => {
     const cw = state.custom.words[w.en];
     cw.zh = v.trim();
     cw.src = cw.zh ? 'mine' : '';
+    cw.updatedAt = Date.now();
     save(); rebuildWords(); refreshMeta(); return renderList();
   }
   if (d.delword !== undefined) {
@@ -612,6 +618,7 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('modal-open')) return; // 同步面板打开时不响应学习快捷键
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (tab === 'review' && rv && rv.queue.length) {

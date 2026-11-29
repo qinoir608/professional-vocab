@@ -209,7 +209,7 @@ async function submitImport() {
       old.count = Math.max(old.count || 0, r.count);
       merged++;
     } else {
-      c.words[en] = { zh: r.zh.trim(), src: r.zh.trim() ? r.src : '', abbr: r.abbr, docs: [doc.id], count: r.count, ex: r.ex || '', exZh: r.exZh || '' };
+      c.words[en] = { zh: r.zh.trim(), src: r.zh.trim() ? r.src : '', abbr: r.abbr, docs: [doc.id], count: r.count, ex: r.ex || '', exZh: r.exZh || '', updatedAt: Date.now() };
       added++;
     }
   }
