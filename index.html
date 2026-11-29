@@ -17,6 +17,7 @@
       <button data-tab="list">词表</button>
       <button data-tab="cards">卡片</button>
       <button data-tab="quiz">测验</button>
+      <button data-tab="spell">拼写</button>
       <button data-tab="mistakes">错题本<span id="mistakeBadge" class="badge"></span></button>
       <button data-tab="import">导入 PDF</button>
     </nav>
@@ -73,6 +74,27 @@
       <p class="hint">快捷键：1–4 选择 · Enter 下一题</p>
     </section>
 
+    <section id="view-spell" class="view">
+      <div class="toolbar sp-toolbar">
+        <select id="spMode" aria-label="拼写方式">
+          <option value="zh">看中文拼写</option>
+          <option value="audio">听发音拼写</option>
+          <option value="mix">两种混合</option>
+        </select>
+        <select id="spCount" aria-label="题量">
+          <option value="10">10 题</option>
+          <option value="20">20 题</option>
+          <option value="30">30 题</option>
+        </select>
+        <label><input type="checkbox" id="spOnlyNew"> 只练未掌握</label>
+        <label><input type="checkbox" id="spSkipLong" checked> 跳过超过 3 个词的长术语</label>
+        <button class="primary" id="spStart">开始</button>
+        <button class="ghost" id="spMistakes">练错题</button>
+      </div>
+      <div id="spellArea" class="quiz"></div>
+      <p class="hint">Enter 提交 · 答完后 Enter 下一题</p>
+    </section>
+
     <section id="view-mistakes" class="view">
       <div class="toolbar">
         <button id="practiceMistakes" class="primary">练习错题</button>
@@ -100,6 +122,7 @@
   <script src="words.js"></script>
   <script src="words-adsorption.js"></script>
   <script src="app.js"></script>
+  <script src="spell.js"></script>
   <script src="import.js"></script>
   <script src="sync.js"></script>
   <script src="sync-qr.js"></script>

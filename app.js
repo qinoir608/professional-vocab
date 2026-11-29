@@ -281,6 +281,7 @@ function render() {
   else if (tab === 'list') renderList();
   else if (tab === 'cards') { if (!deck) buildDeck(); else renderCard(); }
   else if (tab === 'mistakes') renderMistakes();
+  else if (tab === 'spell' && typeof renderSpell === 'function') renderSpell();
   else if (tab === 'import' && typeof renderImport === 'function') renderImport();
 }
 

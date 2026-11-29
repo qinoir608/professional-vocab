@@ -331,3 +331,32 @@ body.modal-open { overflow: hidden; }
 .sync-more { margin-top: 12px; }
 .sync-more summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 @media (max-width: 640px) { #qrCanvas { width: 100%; } }
+
+/* ===== 拼写练习 ===== */
+.sp-prompt { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sp-zh { font-size: 22px; }
+.sp-say { padding: 4px 14px; font-size: 14px; }
+.sp-skeleton { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 4px 0 2px; }
+.sp-cell { width: 22px; height: 30px; border-bottom: 2px solid var(--muted); display: inline-flex; align-items: flex-end; justify-content: center; font: 600 18px/1 ui-monospace, Consolas, monospace; padding-bottom: 2px; }
+.sp-cell.hint { color: var(--accent); border-bottom-color: var(--accent); }
+.sp-gap { width: 14px; }
+.sp-sym { font: 600 18px/30px ui-monospace, Consolas, monospace; }
+.sp-count { text-align: center; margin: 0 0 10px; }
+#spInput { font-size: 18px; text-align: center; letter-spacing: .5px; }
+.sp-tools { justify-content: center; margin: 8px 0; }
+.sp-tools .ghost { padding: 5px 12px; font-size: 13px; }
+.sp-feedback .sp-line { margin-top: 6px; color: var(--text); }
+.sp-feedback .sp-line .muted { display: inline-block; min-width: 3.5em; font-size: 12px; }
+.sp-word { font: 600 17px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .5px; word-break: break-all; }
+.sp-ok { color: var(--good); }
+.sp-bad, .sp-extra { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 3px; }
+.sp-extra { text-decoration: line-through; }
+.sp-fix { color: var(--good); background: var(--good-soft); border-radius: 3px; }
+.sp-miss { color: var(--good); background: var(--good-soft); border-radius: 3px; text-decoration: underline; }
+@media (max-width: 640px) {
+  .tabs { grid-template-columns: repeat(7, 1fr); }
+  .tabs button { font-size: 11px; }
+  .sp-toolbar select { flex: 1 1 40%; }
+  .sp-cell { width: 18px; height: 26px; font-size: 16px; }
+}
+.sp-hole { color: var(--bad); font-weight: 700; margin: 0 1px; }
