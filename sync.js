@@ -120,14 +120,17 @@ function mergeBook(L, R) {
     const lw = L.custom.words[en];
     if (!lw) { L.custom.words[en] = rw; wordsAdded++; continue; }
     const docs = [...new Set([...(lw.docs || []), ...(rw.docs || [])])];
-    if ((rw.updatedAt || 0) > (lw.updatedAt || 0)) L.custom.words[en] = { ...rw, docs };
+    // 二维码不携带例句，较新的一方没有例句时保留本机的
+    if ((rw.updatedAt || 0) > (lw.updatedAt || 0)) L.custom.words[en] = { ...lw, ...rw, ex: rw.ex || lw.ex || '', exZh: rw.exZh || lw.exZh || '', docs };
     else lw.docs = docs;
   }
   return { fromOther, wordsAdded };
 }
 
 async function importSync(text) {
-  const p = await decodeSync(text);
+  return importPayload(await decodeSync(text));
+}
+function importPayload(p) {
   const report = [];
   for (const [id, R] of Object.entries(p.books)) {
     if (!BOOKS[id]) { report.push(`跳过未知词书「${id}」`); continue; }
@@ -171,29 +174,38 @@ function renderSync() {
     <p class="muted small">本机：${esc(bookSummary())}</p>
 
     <section class="sync-step">
-      <h3>① 在这台设备上生成同步码</h3>
-      <p class="muted small">复制后发给另一台设备，比如用微信“文件传输助手”。所有词书一起同步。</p>
+      <h3>发送：把这台设备的进度给另一台</h3>
       <div class="row-btns left">
-        <button class="primary" id="syncMake">生成并复制同步码</button>
+        <button class="primary" id="qrShow">显示同步二维码</button>
+        <button class="ghost" id="syncMake">复制同步码</button>
         <button class="ghost" id="syncFile">下载同步文件</button>
       </div>
+      <div id="qrArea"></div>
       ${sy.code ? `<textarea id="syncOut" class="sync-text" readonly>${esc(sy.code)}</textarea>
-        <p class="muted small">共 ${sy.code.length} 个字符。如果没有自动复制，请长按上面的文本框全选复制。</p>` : ''}
+        <p class="muted small">共 ${sy.code.length} 个字符，可以用微信“文件传输助手”发给另一台设备。如果没有自动复制，请长按文本框全选复制。</p>` : ''}
     </section>
 
     <section class="sync-step">
-      <h3>② 在另一台设备上导入</h3>
-      <p class="muted small">粘贴同步码，或选择同步文件。导入是合并，不会清空这台设备的进度：每个词以最近学习的那台设备为准。</p>
-      <textarea id="syncIn" class="sync-text" placeholder="在这里粘贴同步码（VOCAB1: 开头）"></textarea>
+      <h3>接收：导入另一台设备的进度</h3>
+      <p class="muted small">导入是合并，不会清空这台设备的进度：每个词以最近学习的那台设备为准。所有词书一起同步。</p>
       <div class="row-btns left">
-        <button class="primary" id="syncImport">导入并合并</button>
-        <label class="ghost file-btn">选择同步文件<input type="file" id="syncFileIn" accept=".json,application/json,text/plain"></label>
+        <button class="primary" id="qrScan">📷 扫码导入</button>
       </div>
+      <div id="scanArea"></div>
+      <details class="sync-more">
+        <summary>粘贴同步码 / 选择同步文件</summary>
+        <textarea id="syncIn" class="sync-text" placeholder="在这里粘贴同步码（VOCAB1: 开头）"></textarea>
+        <div class="row-btns left">
+          <button class="primary" id="syncImport">导入并合并</button>
+          <label class="ghost file-btn">选择同步文件<input type="file" id="syncFileIn" accept=".json,application/json,text/plain"></label>
+        </div>
+      </details>
     </section>
     ${sy.msg ? `<div class="feedback ok">${sy.msg}</div>` : ''}
     ${sy.err ? `<div class="feedback no">${esc(sy.err)}</div>` : ''}
     <p class="muted small">提示：删除文献、重置进度不会同步到另一台设备。两台设备都学习后，记得来回各同步一次。</p>
   </div>`;
+  if (typeof renderQrArea === 'function') renderQrArea();
 }
 
 async function makeCode() {
