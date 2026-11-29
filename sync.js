@@ -16,7 +16,7 @@ function writeBookState(id, s) {
   localStorage.setItem(BOOKS[id].key, JSON.stringify(s));
 }
 const hasData = s => s && (Object.keys(s.srs || {}).length || Object.keys(s.status || {}).length
-  || Object.keys(s.mistakes || {}).length || (s.custom && s.custom.docs && s.custom.docs.length));
+  || Object.keys(s.mistakes || {}).length || Object.keys(s.favs || {}).length || (s.custom && s.custom.docs && s.custom.docs.length));
 
 /** 要同步的内容：学习记录 + 导入的词（不含翻译缓存、每日计数等本机设置） */
 function buildPayload() {
@@ -24,7 +24,7 @@ function buildPayload() {
   for (const id of Object.keys(BOOKS)) {
     const s = readBookState(id);
     if (!hasData(s)) continue;
-    books[id] = { status: s.status || {}, mistakes: s.mistakes || {}, srs: s.srs || {}, touched: s.touched || {}, custom: s.custom || { docs: [], words: {} } };
+    books[id] = { status: s.status || {}, mistakes: s.mistakes || {}, srs: s.srs || {}, touched: s.touched || {}, favs: s.favs || {}, custom: s.custom || { docs: [], words: {} } };
   }
   const checkin = typeof ckExport === 'function' ? ckExport() : undefined;
   return { app: 'professional-vocab', v: 2, at: Date.now(), books, checkin };
@@ -113,6 +113,14 @@ function mergeBook(L, R) {
     if (tr) L.touched[w] = tr;
     if (JSON.stringify([L.srs[w], L.status[w], L.mistakes[w]]) !== before) fromOther++;
   }
+  // 收藏：同一个词以较新的那次收藏/取消为准
+  L.favs = L.favs || {};
+  let favChanged = 0;
+  for (const [en, f] of Object.entries(R.favs || {})) {
+    if (!f || typeof f.t !== 'number') continue;
+    const lf = L.favs[en];
+    if (!lf || f.t > lf.t) { if (!lf || lf.on !== f.on) favChanged++; L.favs[en] = { on: f.on ? 1 : 0, t: f.t }; }
+  }
   // 导入的文献和词：两边合并；同一个词以较新改动的释义为准，来源文献取并集
   const rc = R.custom || { docs: [], words: {} };
   let wordsAdded = 0;
@@ -125,7 +133,7 @@ function mergeBook(L, R) {
     if ((rw.updatedAt || 0) > (lw.updatedAt || 0)) L.custom.words[en] = { ...lw, ...rw, ex: rw.ex || lw.ex || '', exZh: rw.exZh || lw.exZh || '', docs };
     else lw.docs = docs;
   }
-  return { fromOther, wordsAdded };
+  return { fromOther, wordsAdded, favChanged };
 }
 
 async function importSync(text) {
@@ -142,7 +150,7 @@ function importPayload(p) {
     const L = readBookState(id);
     const r = mergeBook(L, R);
     writeBookState(id, L);
-    report.push(`${BOOKS[id].title}：更新了 ${r.fromOther} 个词的进度${r.wordsAdded ? `，新增 ${r.wordsAdded} 个导入的词` : ''}`);
+    report.push(`${BOOKS[id].title}：更新了 ${r.fromOther} 个词的进度${r.wordsAdded ? `，新增 ${r.wordsAdded} 个导入的词` : ''}${r.favChanged ? `，收藏变动 ${r.favChanged} 个` : ''}`);
   }
   rebuildWords();
   deck = null; rv = null; quiz = null;

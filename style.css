@@ -517,3 +517,11 @@ body.modal-open { overflow: hidden; }
   .meter-row { grid-template-columns: 1fr 4em; }
   .meter-row .m-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ===== 收藏 ===== */
+.fav-btn { color: var(--muted); font-size: 17px; line-height: 1; padding: 0 4px; opacity: .8; }
+.fav-btn.on { color: #e0a43a; opacity: 1; }
+.fav-btn:hover { opacity: 1; color: #e0a43a; }
+.card { position: relative; }
+.card-fav { position: absolute; top: 10px; right: 12px; }
+.card-fav .fav-btn { font-size: 22px; }

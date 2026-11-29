@@ -49,7 +49,9 @@ function compactPayload() {
       w: Object.entries((s.custom && s.custom.words) || {}).map(([en, cw]) => [en, cw.zh || '', cw.src || '', cw.abbr || '',
         (cw.docs || []).map(id => (dIdx.has(id) ? dIdx.get(id) : -1)).filter(i => i >= 0), cw.count || 0, b36((cw.updatedAt || 0) / 60000)]),
     };
-    b[id] = { f: fingerprint(list), t: base, w: w.join(';'), x, c };
+    // 收藏：[序号或英文, 是否收藏, 改动时间（分钟）]
+    const fv = Object.entries(s.favs || {}).map(([k, f]) => [idx.has(k) ? idx.get(k) : k, f.on ? 1 : 0, b36(f.t / 60000)]);
+    b[id] = { f: fingerprint(list), t: base, w: w.join(';'), x, c, fv };
   }
   return { v: 3, b, k: typeof ckExport === 'function' ? ckExport(60) : undefined };
 }
@@ -80,6 +82,11 @@ function expandPayload(p) {
     s.custom.docs = docs;
     for (const [en, zh, src, abbr, di, count, upd] of (cb.c && cb.c.w) || []) {
       s.custom.words[en] = { zh, src, abbr: abbr || null, docs: di.map(i => docs[i] && docs[i].id).filter(Boolean), count, updatedAt: p36(upd) * 60000, ex: '', exZh: '' };
+    }
+    s.favs = {};
+    for (const [k, on, t] of cb.fv || []) {
+      const en = typeof k === 'number' ? list[k] : k;
+      if (en) s.favs[en] = { on, t: p36(t) * 60000 };
     }
     books[id] = s;
   }
