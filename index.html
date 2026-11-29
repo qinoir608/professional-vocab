@@ -11,7 +11,10 @@
     <div class="brand">
       <h1><select id="bookSelect" class="book-select" title="切换词书"></select> 专业词汇</h1>
       <p id="stats" class="muted"></p>
-      <button id="ckChip" class="ck-chip" title="每日打卡">📅 0 天</button>
+      <div class="brand-chips">
+        <button id="ckChip" class="ck-chip" title="每日打卡">📅 0 天</button>
+        <button id="statsOpen" class="stats-open" title="学习统计">📊 统计</button>
+      </div>
     </div>
     <nav class="tabs">
       <button data-tab="review" class="active">复习<span id="reviewBadge" class="badge blue"></span></button>
@@ -137,5 +140,6 @@
   <script src="sync-qr.js"></script>
   <script src="popquiz.js"></script>
   <script src="checkin.js"></script>
+  <script src="stats.js"></script>
 </body>
 </html>

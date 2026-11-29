@@ -159,7 +159,7 @@ function renderCk() {
       <p class="muted small">${tip}</p>
       ${s.todayCount ? `<p class="muted small">今天：${Object.entries(CK_KINDS).filter(([k]) => br[k]).map(([k, name]) => `${name} ${br[k]}`).join(' · ')}</p>` : ''}
     </div>
-    <h3 class="ck-h">最近 20 周</h3>
+    <h3 class="ck-h">最近 20 周 <button class="link ck-stats-link" id="statsFromCk">📊 查看学习统计图表</button></h3>
     ${heatmapHTML()}
     <div class="ck-row ck-goal">
       <label for="ckGoal">每日目标</label>
