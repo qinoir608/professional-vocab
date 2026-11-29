@@ -51,7 +51,7 @@ function compactPayload() {
     };
     b[id] = { f: fingerprint(list), t: base, w: w.join(';'), x, c };
   }
-  return { v: 3, b };
+  return { v: 3, b, k: typeof ckExport === 'function' ? ckExport(60) : undefined };
 }
 
 function expandPayload(p) {
@@ -83,7 +83,7 @@ function expandPayload(p) {
     }
     books[id] = s;
   }
-  return { v: 3, books };
+  return { v: 3, books, checkin: p.k };
 }
 
 async function encodeCompact() {

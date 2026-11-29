@@ -26,7 +26,8 @@ function buildPayload() {
     if (!hasData(s)) continue;
     books[id] = { status: s.status || {}, mistakes: s.mistakes || {}, srs: s.srs || {}, touched: s.touched || {}, custom: s.custom || { docs: [], words: {} } };
   }
-  return { app: 'professional-vocab', v: 2, at: Date.now(), books };
+  const checkin = typeof ckExport === 'function' ? ckExport() : undefined;
+  return { app: 'professional-vocab', v: 2, at: Date.now(), books, checkin };
 }
 
 // ---------- 编码 / 解码 ----------
@@ -132,6 +133,10 @@ async function importSync(text) {
 }
 function importPayload(p) {
   const report = [];
+  if (p.checkin && typeof ckMerge === 'function') {
+    const n = ckMerge(p.checkin);
+    report.push(n ? '打卡记录：已合并另一台设备的学习天数' : '打卡记录：没有新内容');
+  }
   for (const [id, R] of Object.entries(p.books)) {
     if (!BOOKS[id]) { report.push(`跳过未知词书「${id}」`); continue; }
     const L = readBookState(id);

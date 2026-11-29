@@ -151,6 +151,7 @@ function finishSpell(ok, gaveUp = false) {
   save();
   refreshMeta();
   if (gaveUp) c.last = { ok: false, yours: '<span class="muted">（没有作答）</span>', right: esc(c.text) };
+  logStudy('s');
   studyTick();
 }
 

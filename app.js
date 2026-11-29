@@ -43,6 +43,8 @@ state.touched = state.touched || {};      // { 英文: 最后一次学习/改动
 const touch = en => { state.touched[en] = Date.now(); };
 // 每完成一个学习动作调用，用于“突击小测”（popquiz.js）
 const studyTick = () => { if (typeof popTick === 'function') popTick(); };
+// 记一次学习，用于每日打卡（checkin.js）：r 复习 / c 卡片 / q 测验 / s 拼写 / p 突击小测
+const logStudy = kind => { if (typeof ckLog === 'function') ckLog(kind); };
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { alert('浏览器存储空间不足，最近的改动可能没有保存。可以删除一些导入的文献后再试。'); }
@@ -358,6 +360,7 @@ function answerCard(ok) {
   pos++;
   flipped = false;
   renderCard();
+  logStudy('c');
   studyTick();
 }
 
@@ -426,6 +429,7 @@ function gradeReview(g) {
   else rv.done++;
   rv.flipped = false;
   renderReview();
+  logStudy('r');
   studyTick();
 }
 
@@ -503,6 +507,7 @@ function grade(ok) {
   }
   save();
   refreshMeta();
+  logStudy('q');
   q.lastOk = ok;
   refreshFeedback();
 }

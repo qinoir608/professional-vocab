@@ -108,6 +108,7 @@ function popChoose(i) {
   }
   save();
   refreshMeta();
+  logStudy('p');
   popRender();
   if (!q.ok) speak(q.w.en);
 }
