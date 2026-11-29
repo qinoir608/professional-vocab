@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>专业英语词汇</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1><select id="bookSelect" class="book-select" title="切换词书"></select> 专业词汇</h1>
+      <p id="stats" class="muted"></p>
+    </div>
+    <nav class="tabs">
+      <button data-tab="review" class="active">复习<span id="reviewBadge" class="badge blue"></span></button>
+      <button data-tab="list">词表</button>
+      <button data-tab="cards">卡片</button>
+      <button data-tab="quiz">测验</button>
+      <button data-tab="mistakes">错题本<span id="mistakeBadge" class="badge"></span></button>
+      <button data-tab="import">导入 PDF</button>
+    </nav>
+  </header>
+
+  <div class="cats" id="cats"></div>
+
+  <main>
+    <section id="view-review" class="view active">
+      <div class="toolbar">
+        <div id="reviewSummary" class="summary"></div>
+        <label class="right">每天新词
+          <select id="newPerDay">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="50">50</option>
+          </select>
+        </label>
+      </div>
+      <div id="reviewArea"></div>
+      <p class="hint">按遗忘曲线安排：记得 → 间隔变长（1→2→4→7→15→30 天…）；模糊 → 间隔减半；忘记 → 10 分钟后重来<br>快捷键：空格 显示答案 · 1 忘记 · 2 模糊 · 3 记得 · S 发音</p>
+    </section>
+
+    <section id="view-list" class="view">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="搜索英文或中文…">
+        <label><input type="checkbox" id="onlyNew"> 只看未掌握</label>
+        <span id="listCount" class="muted"></span>
+      </div>
+      <ul id="list" class="list"></ul>
+    </section>
+
+    <section id="view-cards" class="view">
+      <div class="toolbar">
+        <label><input type="checkbox" id="cardOnlyNew" checked> 只练未掌握</label>
+        <button id="reshuffle" class="ghost">重新洗牌</button>
+        <span id="cardProgress" class="muted"></span>
+      </div>
+      <div id="cardArea"></div>
+      <p class="hint">快捷键：空格 翻面 · ← 不认识 · → 认识 · S 发音</p>
+    </section>
+
+    <section id="view-quiz" class="view">
+      <div class="toolbar">
+        <select id="quizMode">
+          <option value="en">看英文选中文</option>
+          <option value="zh">看中文选英文</option>
+          <option value="spell">看中文拼写英文</option>
+        </select>
+        <button id="startQuiz" class="primary">开始一轮（10 题）</button>
+      </div>
+      <div id="quizArea"><p class="empty">选好题型后点“开始”。题目从上方选中的分类里出。</p></div>
+      <p class="hint">快捷键：1–4 选择 · Enter 下一题</p>
+    </section>
+
+    <section id="view-mistakes" class="view">
+      <div class="toolbar">
+        <button id="practiceMistakes" class="primary">练习错题</button>
+        <button id="clearMistakes" class="ghost">清空错题本</button>
+      </div>
+      <ul id="mistakeList" class="list"></ul>
+    </section>
+
+    <section id="view-import" class="view">
+      <div id="importArea"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button id="trToggle" class="link">🌐 自动翻译</button>
+    &nbsp;·&nbsp;
+    <button id="exportData" class="link">导出进度（可导入新版网站）</button>
+    &nbsp;·&nbsp;
+    <button id="resetAll" class="link">重置全部学习进度</button>
+    <p class="credits">离线词典数据来自 ECDICT（MIT）· PDF 解析使用 PDF.js（Apache-2.0）· <a href="lib/THIRD_PARTY_NOTICES.txt">许可说明</a></p>
+  </footer>
+
+  <script src="words.js"></script>
+  <script src="words-adsorption.js"></script>
+  <script src="app.js"></script>
+  <script src="import.js"></script>
+</body>
+</html>
